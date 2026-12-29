@@ -52,8 +52,18 @@
     /* 小程序特有相关 */
     "mp-weixin" : {
         "appid" : "wx309489fb11166079",
-        "permission": { "scope.userLocation": { "desc": "用于选择订单收货地点，供配送员打开地图导航" } },
-        "requiredPrivateInfos": ["chooseLocation"],
+        "permission": { "scope.userLocation": { "desc": "用于推荐最近前置仓、选择订单收货地点及配送导航" } },
+        "requiredPrivateInfos": ["chooseLocation", "getLocation"],
+        "packOptions": {
+            "ignore": [
+                { "type": "file", "value": "static/products/detergent-1kg.jpg" },
+                { "type": "file", "value": "static/products/laundry-2kg.jpg" },
+                { "type": "file", "value": "static/products/oil-1-8l.jpg" },
+                { "type": "file", "value": "static/products/paper-a4.jpg" },
+                { "type": "file", "value": "static/products/rice-5kg.jpg" },
+                { "type": "file", "value": "static/products/tissues-6pack.jpg" }
+            ]
+        },
         "setting" : {
             "urlCheck" : true
         },

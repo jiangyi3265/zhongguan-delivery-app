@@ -20,7 +20,7 @@
 			<view v-if="message" class="business-message" role="alert">{{ message }}</view>
 			<view v-if="showForm && !profile.id && !blocked" class="business-form">
 				<text class="section-title">企业认证资料</text>
-				<text class="field-label">销售员邀请码（选填）</text><input v-model="salesInviteCode" class="field" maxlength="32" placeholder="填写后交由对应销售员审核" />
+				<text class="field-label">销售审核码（选填）</text><input v-model="salesInviteCode" class="field" maxlength="32" placeholder="可填写销售员手机号或邀请码" />
 				<text class="field-label">企业名称</text><input v-model="form.companyName" @blur="form.companyName = $event.detail.value" @confirm="form.companyName = $event.detail.value" class="field" maxlength="120" placeholder="请输入企业名称" />
 				<text class="field-label">联系人</text><input v-model="form.contactName" @blur="form.contactName = $event.detail.value" @confirm="form.contactName = $event.detail.value" class="field" maxlength="60" placeholder="请输入联系人姓名" />
 				<text class="field-label">联系电话</text><input v-model="form.phone" @blur="form.phone = $event.detail.value" @confirm="form.phone = $event.detail.value" class="field" type="number" maxlength="11" placeholder="请输入企业联系电话" />

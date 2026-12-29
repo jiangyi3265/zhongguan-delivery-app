@@ -16,6 +16,18 @@
 /* Keep a bounded native scroll-view below the fixed brand and category controls. */
 .sku-scroll { flex:1;height:0;min-height:0;width:100%;overflow:hidden;overscroll-behavior-y:contain; }
 .sku-scroll__inner { padding-bottom:36rpx; }
+.catalog-toolbar,.catalog-filters { flex:none;min-width:0; }
+.brand-shelf--consumer .catalog-toolbar { display:flex;align-items:center;gap:16rpx;padding:6rpx 24rpx 14rpx; }
+.brand-shelf--consumer .catalog-search { flex:1;min-width:0;gap:4rpx;height:72rpx;margin:0;padding:0 0 0 18rpx;background:#fffaf2; }
+.brand-shelf--consumer .catalog-search input { font-size:24rpx; }
+.brand-shelf--consumer .catalog-search button { flex:none;min-width:0;padding:0 16rpx;line-height:70rpx;font-weight:650; }
+.brand-shelf--consumer .food-root { min-height:84rpx;padding:8rpx;font-size:26rpx; }
+.brand-shelf--consumer .brand-content__inner { padding-top:0; }
+.brand-shelf--consumer .brand-intro { padding-top:12rpx; }
+.brand-shelf--consumer .catalog-product { padding:20rpx 0; }
+.brand-shelf--consumer .catalog-product__sku,.brand-shelf--consumer .catalog-product__stock { font-size:21rpx;line-height:1.4;color:#69695e; }
+.brand-shelf--consumer .catalog-product__bottom { margin-top:8rpx; }
+.brand-shelf--consumer .catalog-product__choose { padding:10rpx 16rpx;font-size:22rpx; }
 /* Short screens leave usable space for the independent product list. */
 @media (max-height:700px) { .brand-swiper { height:150rpx; }.brand-carousel__controls,.brand-carousel__controls button { height:54rpx; }.brand-content__inner { padding-top:16rpx; } }
 /* #ifdef H5 */

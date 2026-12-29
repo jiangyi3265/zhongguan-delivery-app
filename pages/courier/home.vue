@@ -14,7 +14,7 @@
 				<view class="task__top"><text>任务 {{ task.id }}</text><StatusTag :text="task.status" tone="sand" /></view>
 				<view class="task__route"><view class="route-point route-point--from">仓</view><view class="grow"><text>{{ task.from }}</text><text class="task__route-meta">{{ task.warehouseAddress }}</text></view></view>
 				<view class="task__route"><view class="route-point route-point--to">送</view><view class="grow"><text>{{ task.to }}</text><text class="task__route-meta">{{ task.window }}</text></view></view>
-				<view class="task__bottom"><text class="muted">预计里程 {{ task.distance }}</text><button @tap="openTask(task)">查看任务</button></view>
+				<view v-if="task.pickupCode" class="task__route">客户提货码：{{ task.pickupCode }}{{ task.pickupCodeValid ? '' : '（已失效）' }}</view><view class="task__bottom"><text class="muted">预计里程 {{ task.distance }}</text><button @tap="openTask(task)">查看任务</button></view>
 			</view>
 			<view v-if="!loading && !error && !tasks.length" class="panel" style="padding:50rpx;text-align:center;color:var(--muted)">暂无配送任务</view>
 			<view v-if="total > pageSize" class="list-pagination"><button :disabled="loading || pageNum <= 1" @tap="changePage(-1)">上一页</button><text>{{ pageNum }} / {{ Math.ceil(total / pageSize) }}</text><button :disabled="loading || pageNum * pageSize >= total" @tap="changePage(1)">下一页</button></view>

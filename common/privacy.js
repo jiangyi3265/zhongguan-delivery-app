@@ -27,7 +27,7 @@ export function privacyHeaders() {
   return hasPrivacyConsent() ? { 'X-Qicai-Privacy-Accepted': '1', 'X-Qicai-Privacy-Version': PRIVACY_VERSION } : {}
 }
 export function collectsInformation(path, method) {
-  return ['POST', 'PUT'].includes(method) && (/^\/auth\//.test(path) || ['/courier/login', '/profile', '/orders', '/upload', '/payments/wechat/identity'].includes(path) || /^\/orders\/\d+\/(receipt|location)$/.test(path) || /^\/courier\/tasks\/\d+\/(status|resume)$/.test(path))
+  return ['POST', 'PUT'].includes(method) && (/^\/auth\//.test(path) || ['/courier/login', '/profile', '/orders', '/orders/in-stock', '/upload', '/payments/wechat/identity'].includes(path) || /^\/orders\/\d+\/(receipt|location|arrival-subscription)$/.test(path) || /^\/courier\/tasks\/\d+\/(status|resume)$/.test(path))
 }
 export async function requireNativePrivacy() {
   requirePrivacyConsent()

@@ -24,7 +24,7 @@ export function createApp() {
 	hasPrivacyConsent()
 	app.component('PrivacyGate', PrivacyGate)
 	app.component('PolicyLinks', PolicyLinks)
-	app.mixin({ computed: { privacyGranted() { return privacyState.accepted }, businessEntryVisible() { return storeFeatures.businessEntryVisible }, courierEntryVisible() { return storeFeatures.courierEntryVisible } }, onShow() { hasPrivacyConsent(); refreshStoreFeatures() } })
+	app.mixin({ computed: { purchaseEnabled() { return storeFeatures.purchaseEnabled }, privacyGranted() { return privacyState.accepted }, businessEntryVisible() { return storeFeatures.businessEntryVisible }, courierEntryVisible() { return storeFeatures.courierEntryVisible } }, onShow() { hasPrivacyConsent(); refreshStoreFeatures() } })
 	app.config.errorHandler = (error) => {
 		// API errors have already been shown with a recovery message. Do not treat
 		// expected validation/network failures as unhandled Vue runtime errors.

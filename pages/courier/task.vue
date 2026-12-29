@@ -12,7 +12,7 @@
 				<view class="dark-route__line"></view>
 				<view class="dark-route__item"><text class="dark-route__point dark-route__point--end">送</text><view><text v-if="task.forwardWarehouse">前置仓：{{ task.forwardWarehouse.name }}</text><text>{{ task.deliveryAddress }}</text><text v-if="task.forwardWarehouse && task.forwardWarehouse.openingHours" class="dark-route__meta">营业时间：{{ task.forwardWarehouse.openingHours }}</text><text class="dark-route__meta">{{ task.contactName }}</text></view></view>
 			</view>
-			<view class="contact"><view class="contact__avatar">{{ (task.contactName || '收').slice(0, 1) }}</view><view class="grow"><text>{{ task.contact }}</text><text class="contact__meta">{{ task.phone }}</text></view><button @tap="call">电话</button></view>
+			<view v-if="task.pickupCode" class="panel" style="padding:28rpx;margin:24rpx 0;font-size:34rpx">客户提货码：{{ task.pickupCode }}{{ task.pickupCodeValid ? '' : '（已失效）' }}</view><view class="contact"><view class="contact__avatar">{{ (task.contactName || '收').slice(0, 1) }}</view><view class="grow"><text>{{ task.contact }}</text><text class="contact__meta">{{ task.phone }}</text></view><button @tap="call">电话</button></view>
 			<view class="section-heading product-head"><text class="section-title">配送商品</text><text class="section-link">共 {{ totalQuantity }} 件</text></view>
 			<view v-for="item in task.items" :key="item.sku" class="goods"><ProductThumb :product="item" /><view class="grow"><text>{{ item.productName }}</text><text class="goods__meta">SKU: {{ item.sku }} · {{ item.quantity }}{{ item.unit }}</text></view><text class="goods__weight">核对数量</text></view>
 			<ProofGallery v-if="showProofs" :files="task.pickupProofUrls || []" role="courier" title="装车凭证" />

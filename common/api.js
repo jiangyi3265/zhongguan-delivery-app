@@ -135,21 +135,29 @@ export const api = {
 		if (cleared) clearPrivacyConsent()
 		return cleared
 	},
+	couponNotices: () => request('/coupon-notices', { silent: true }),
+	readCouponNotice: (id) => request(`/coupon-notices/${id}/read`, { method: 'POST', silent: true }),
 	profile: () => request('/profile'),
 	updateProfile: (data) => request('/profile', { method: 'PUT', data }),
 	catalogProducts: (params) => request(`/catalog/products${query(params)}`, { anonymous: true }),
 	storeFeatures: () => request('/catalog/features', { anonymous: true, silent: true }),
-	catalogBrands: () => request('/catalog/brands', { anonymous: true }),
+	catalogBrands: (params) => request(`/catalog/brands${query(params)}`, { anonymous: true }),
+	hasGroupBuys: () => request('/catalog/group-buys/available', { anonymous: true, silent: true }),
+	groupBuys: (params = {}) => request(`/catalog/group-buys${query(params)}`, { anonymous: true, silent: true }),
+	catalogFoodCategories: () => request('/catalog/food-categories', { anonymous: true }),
 	forwardWarehouses: () => request('/catalog/forward-warehouses', { anonymous: true }),
 	catalogCategories: (params) => request(`/catalog/categories${query(params)}`, { anonymous: true }),
 	catalogProduct: (id) => request(`/catalog/products/${id}`, { anonymous: true }),
 	products: (params) => request(`/products${query(params)}`),
+	cartProducts: ids => request('/products/cart' + query({ ids: ids.join(',') })),
 	product: (id) => request(`/products/${id}`, { loginProductId: id }),
 	orders: (params) => request(`/orders${query(params)}`),
+	arrivalSubscription: (id) => request(`/orders/${id}/arrival-subscription`, { silent: true }),
+	subscribeArrival: (id, data) => request(`/orders/${id}/arrival-subscription`, { method: 'POST', data }),
 	order: (id) => request(`/orders/${id}`),
 	orderBySubmission: (idempotencyKey) => request(`/orders/submission${query({ idempotencyKey })}`),
 	setOrderLocation: (id, data) => request(`/orders/${id}/location`, { method: 'PUT', data }),
-	createOrder: (data) => request('/orders', { method: 'POST', data }),
+	createOrder: (data) => request(data.fulfillmentMode === 'IN_STOCK' ? '/orders/in-stock' : '/orders', { method: 'POST', data }),
 	bindWechatIdentity: (data) => request('/payments/wechat/identity', { method: 'POST', data }),
 	wechatPrepay: (id) => request(`/orders/${id}/wechat-prepay`, { method: 'POST' }),
 	paymentStatus: (id) => request(`/orders/${id}/payment`),
@@ -205,7 +213,7 @@ export function productKind(product = {}) {
 }
 
 export function statusText(status) {
-	return ({ PENDING: '审核中', ACTIVE: '已启用', REJECTED: '未通过', DISABLED: '已停用', PENDING_PAYMENT: '待支付', PENDING_SHIPMENT: '待发货', ASSIGNED: '待取货', PICKED_UP: '待配送', IN_DELIVERY: '待收货', COMPLETED: '已签收', CANCELLED: '已取消', DELIVERED: '已送达', EXCEPTION: '异常' })[status] || status || '未知'
+	return ({ PENDING: '审核中', ACTIVE: '已启用', REJECTED: '未通过', DISABLED: '已停用', PENDING_PAYMENT: '待支付', PENDING_GROUP: '待成团', GROUP_FAILED: '拼团退款', PENDING_PICKUP: '请联系商家核对', PENDING_SHIPMENT: '待发货', ASSIGNED: '待取货', PICKED_UP: '待配送', IN_DELIVERY: '待收货', COMPLETED: '已签收', CANCELLED: '已取消', DELIVERED: '已送达', EXCEPTION: '异常' })[status] || status || '未知'
 }
 
 export function paymentText(status) { return ({ REFUND_REVIEW: '退款待审核', REFUNDING: '退款处理中', REFUNDED: '已退款', CLOSED: '支付已关闭' })[status] || '' }

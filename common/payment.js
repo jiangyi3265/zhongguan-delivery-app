@@ -1,8 +1,10 @@
 import { api, getToken } from './api.js'
+import { requirePurchasing } from './store-features.js'
 import { requirePrivacyConsent } from './privacy.js'
 
 export async function payForOrder(orderId) {
 	requirePrivacyConsent()
+	if (!await requirePurchasing()) { const error = new Error('在线购买暂未开放'); error.qicaiHandled = true; throw error }
 	let available = false
 	// #ifdef MP-WEIXIN
 	available = true

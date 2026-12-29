@@ -2,7 +2,8 @@ import { api, getToken, getSessionRevision } from './api.js'
 
 let running = false, timer = null, pending = null, watching = false
 let state = { role: 'customer', unread: 0, latestId: 0 }
-let boundRole = '', boundToken = ''
+let boundRole = '', boundToken = '', couponPopup = false
+const couponSeen = new Set()
 const listeners = new Set(), seen = new Map(), blocked = new Map()
 function page() { try { return getCurrentPages().slice(-1)[0] || {} } catch { return {} } }
 function role() { const p = page(); return String(p.route || '').startsWith('pages/courier/') || (p.route === 'pages/buyer/messages' && p.options?.role === 'courier') ? 'courier' : 'customer' }
@@ -19,6 +20,19 @@ export async function refreshNotices(showReminder = false) {
     try {
       const data = await api.noticeSummary(activeRole)
       if (revision !== getSessionRevision() || token !== getToken(activeRole) || activeRole !== role()) return
+      if (activeRole === 'customer' && showReminder && running && !couponPopup && page().route !== 'pages/buyer/checkout') {
+        const notices = await api.couponNotices()
+        if (revision !== getSessionRevision() || token !== getToken(activeRole) || !running) return
+        const fresh = notices.filter(n => !couponSeen.has(`${key}:${n.id}`))
+        if (fresh.length) {
+          couponPopup = true
+          fresh.forEach(n => couponSeen.add(`${key}:${n.id}`))
+          uni.showModal({ title: `收到${fresh.length}张优惠券`, content: fresh.slice(0,3).map(n => `${n.name}：满${n.thresholdAmount}元减${n.discountAmount}元`).join('\n') + (fresh.length > 3 ? '\n更多优惠券可在我的优惠券中查看。' : '\n结算时可选择使用。'), showCancel: false, confirmText: '知道了',
+            success: async () => { if (revision !== getSessionRevision() || token !== getToken(activeRole)) return; for (const n of fresh) { try { await api.readCouponNotice(n.id) } catch {} } },
+            complete: () => { couponPopup = false }
+          })
+        }
+      }
       const unread = Math.max(0, Number(data.unread) || 0), latestId = Math.max(0, Number(data.latestUnreadId ?? data.latestId) || 0)
       publish({ role: activeRole, unread, latestId })
       const previous = seen.get(key)

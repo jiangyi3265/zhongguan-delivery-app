@@ -1,22 +1,27 @@
 <template>
 	<view class="tabbar">
 		<view v-for="item in items" :key="item.key" class="tabbar__item" :class="{ 'tabbar__item--active': active === item.key }" @tap="open(item)">
-			<view class="tabbar__icon" :class="`tabbar__icon--${item.key}`"></view>
+			<CartIcon v-if="item.key === 'cart'" :consumer="consumer" />
+			<view v-else class="tabbar__icon" :class="`tabbar__icon--${item.key}`"></view>
 			<text>{{ item.label }}<text v-if="item.key === 'messages' && unread" class="notice-count">{{ unread > 99 ? '99+' : unread }}</text></text>
 		</view>
 	</view>
 </template>
 
 <script>
+import CartIcon from './CartIcon.vue'
 import { watchNotices, refreshNotices } from '../common/notices.js'
 import { getToken } from '../common/api.js'
 export default {
 	name: 'BuyerTabbar',
+	components: { CartIcon },
+	computed: { items() { return this.links.filter(item => item.key !== 'cart' || this.purchaseEnabled) } },
 	props: { active: { type: String, default: 'home' }, consumer: { type: Boolean, default: false } },
 	data() {
-		return { unread: 0, items: [
+		return { unread: 0, links: [
 			{ key: 'home', label: '首页', url: '/pages/buyer/home' },
 			{ key: 'category', label: '分类', url: '/pages/buyer/home?focus=category' },
+			{ key: 'cart', label: '购物车', url: '/pages/buyer/cart' },
 			{ key: 'orders', label: '订单', url: '/pages/buyer/orders' },
 			{ key: 'messages', label: '消息', url: '/pages/buyer/messages' },
 			{ key: 'profile', label: '我的', url: '/pages/buyer/profile' }
@@ -28,6 +33,7 @@ export default {
 		if (item.key === this.active) return
 		const business = !this.consumer && getToken() && uni.getStorageSync('qc_profile')?.audience === 'business'
 		let url = item.url
+		if (item.key === 'cart') return uni.navigateTo({ url: url + (this.consumer ? '?retail=1' : '') })
 		if (item.key === 'home' || item.key === 'category') url = business ? item.url : '/pages/index/index?retail=1' + (item.key === 'category' ? '&focus=category' : '')
 		uni.redirectTo({ url })
 	} }

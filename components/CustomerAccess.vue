@@ -26,7 +26,7 @@ export default {
 			catch (error) { if (this.active && generation === this.generation && error.code !== 'STALE_LOGIN') this.message = error.message }
 			finally { if (generation === this.generation) this.busy = false }
 		},
-		existing() { uni.navigateTo({ url: '/pages/auth/login?audience=consumer&returnTo=' + (this.target === '/pages/buyer/orders' ? 'orders' : 'profile') }) },
+		existing() { uni.navigateTo({ url: '/pages/auth/login?audience=consumer&returnTo=' + (this.target === '/pages/buyer/cart' ? 'cart' : this.target === '/pages/buyer/orders' ? 'orders' : 'profile') }) },
 		business() { uni.navigateTo({ url: '/pages/auth/business' }) }
 	}
 }

@@ -21,6 +21,20 @@ export function canAddDeliveryLocation(order = {}) {
 
 function hint(title) { uni.showToast({ title, icon: 'none' }) }
 
+export async function currentWarehouseLocation() {
+ requirePrivacyConsent()
+ if (!canChooseLocation() || !await authorizeLocationPrivacy()) return null
+ return new Promise(resolve => uni.getLocation({ type: 'gcj02',
+  success: value => resolve({ latitude: value.latitude, longitude: value.longitude }),
+  fail: () => { hint('未获取到定位，可手动选择前置仓，或开启位置权限后重试'); resolve(null) }
+ }))
+}
+export function warehouseDistance(point, location) {
+ const rad = value => Number(value) * Math.PI / 180
+ const a = Math.sin(rad(point.latitude - location.latitude) / 2) ** 2 + Math.cos(rad(point.latitude)) * Math.cos(rad(location.latitude)) * Math.sin(rad(point.longitude - location.longitude) / 2) ** 2
+ return 6371 * 2 * Math.atan2(Math.sqrt(Math.max(0, a)), Math.sqrt(Math.max(0, 1 - a)))
+}
+
 async function authorizeLocationPrivacy() {
 	// #ifdef MP-WEIXIN
 	if (typeof wx === 'undefined' || typeof wx.requirePrivacyAuthorize !== 'function') { hint('请更新微信后使用地图选点'); return false }

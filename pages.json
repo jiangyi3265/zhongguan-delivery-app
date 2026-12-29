@@ -8,11 +8,19 @@
       }
     },
     {
+      "path": "pages/catalog/warehouse",
+      "style": { "navigationStyle": "custom" }
+    },
+    {
       "path": "pages/catalog/index",
       "style": {
         "navigationStyle": "custom",
         "disableScroll": true
       }
+    },
+    {
+      "path": "pages/catalog/group-buy",
+      "style": { "navigationStyle": "custom" }
     },
     {
       "path": "pages/catalog/product",
@@ -53,6 +61,12 @@
     },
     {
       "path": "pages/buyer/product",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/buyer/cart",
       "style": {
         "navigationStyle": "custom"
       }

@@ -28,7 +28,7 @@ export default {
 	components: { AppHeader, StatusTag },
 	data() { return { audience: getAudience(), phone: '', password: '', showPassword: false, submitting: false, loginGeneration: 0, productId: '', returnTo: '' } },
 	computed: { meta() { return audiences[this.audience] } },
-	onLoad(options) { if (typeof options.audience === 'string' && Object.prototype.hasOwnProperty.call(audiences, options.audience)) this.audience = options.audience; this.productId = /^[1-9]\d{0,14}$/.test(String(options.productId || '')) ? String(options.productId) : ''; this.returnTo = ['orders', 'profile'].includes(options.returnTo) ? options.returnTo : '' },
+	onLoad(options) { if (typeof options.audience === 'string' && Object.prototype.hasOwnProperty.call(audiences, options.audience)) this.audience = options.audience; this.productId = /^[1-9]\d{0,14}$/.test(String(options.productId || '')) ? String(options.productId) : ''; this.returnTo = ['orders', 'profile', 'cart', 'product'].includes(options.returnTo) ? options.returnTo : '' },
 	onHide() { this.loginGeneration++; this.submitting = false },
 	onUnload() { this.loginGeneration++; this.submitting = false },
 	methods: {
@@ -50,7 +50,8 @@ export default {
 				if (role === 'customer') uni.setStorageSync('qc_profile', data.profile)
 				else uni.setStorageSync('qc_courier_profile', data.profile)
 				setToken(data.token, role)
-				const target = this.productId ? `/pages/buyer/checkout?id=${this.productId}` : this.returnTo === 'orders' ? '/pages/buyer/orders' : this.returnTo === 'profile' ? '/pages/buyer/profile' : '/pages/buyer/home'
+				const home = this.audience === 'consumer' ? '/pages/index/index?retail=1' : '/pages/buyer/home'
+				const target = this.returnTo === 'cart' ? '/pages/buyer/cart' : this.returnTo === 'product' && this.productId ? '/pages/catalog/product?id=' + this.productId : this.productId ? `/pages/buyer/checkout?id=${this.productId}` : this.returnTo === 'orders' ? '/pages/buyer/orders' : this.returnTo === 'profile' ? '/pages/buyer/profile' : home
 				uni.reLaunch({ url: role === 'courier' ? '/pages/courier/home' : target })
 			} catch (error) { if (generation === this.loginGeneration && revision === getSessionRevision()) uni.showToast({ title: error.message || '登录失败，请重试', icon: 'none' }) } finally { if (generation === this.loginGeneration) this.submitting = false }
 		}

@@ -12,7 +12,7 @@
 			<view v-for="item in summary" :key="item.label" class="summary__item"><text class="summary__value">{{ item.value }}</text><text class="summary__label">{{ item.label }}</text></view>
 		</view>
 
-  <BrandShelf :brands="brands" :categories="categories" :brand-id="brandId" :products="products" :keyword="keyword" :category="category" :loading="loading" :error="error" :total="total" :page-num="pageNum" :page-size="pageSize" :price-label="audience === 'business' ? '采购价' : '零售价'" @keyword="keyword = $event" @search="search" @brand="selectBrand" @category="selectCategory" @page="changePage" @open="openProduct" @reset="reset" @retry="load" />
+  <BrandShelf v-if="profile.audience === 'business'" :brands="brands" :categories="categories" :brand-id="brandId" :products="products" :keyword="keyword" :category="category" :loading="loading" :error="error" :total="total" :page-num="pageNum" :page-size="pageSize" :price-label="audience === 'business' ? '采购价' : '会员价'" @keyword="keyword = $event" @search="search" @brand="selectBrand" @category="selectCategory" @page="changePage" @open="openProduct" @reset="reset" @retry="load" />
 		<BuyerTabbar active="home" />
 	</view>
 </template>
@@ -25,9 +25,9 @@ import { audiences, getAudience, getAudienceMeta, getProductPrice, setAudience }
 import { api, productKind, statusText, getToken, getSessionRevision } from '../../common/api.js'
 export default {
 	components: { AppHeader, BuyerTabbar, BrandShelf },
-	data() { return { audience: getAudience(), meta: getAudienceMeta(), products: [], profile: {}, keyword: '', category: '', brands: [], brandId: null, loading: false, generation: 0, error: '', pageNum: 1, pageSize: 20, total: 0, categories: [], summary: [ { value: 0, label: '待收货' }, { value: 0, label: '配送中' }, { value: 0, label: '全部订单' }, { value: 0, label: '优惠券' } ] } },
+	data() { return { focusCategory: false, audience: getAudience(), meta: getAudienceMeta(), products: [], profile: {}, keyword: '', category: '', brands: [], brandId: null, loading: false, generation: 0, error: '', pageNum: 1, pageSize: 20, total: 0, categories: [], summary: [ { value: 0, label: '待收货' }, { value: 0, label: '配送中' }, { value: 0, label: '全部订单' }, { value: 0, label: '优惠券' } ] } },
 	computed: { displayName() { return this.profile.companyName || this.profile.contactName || '中关数字产业用户' } },
-	onLoad() {},
+	onLoad(options = {}) { this.focusCategory = options.focus === 'category' },
 	onShow() { this.generation++; this.products = []; this.profile = {}; this.summary = this.summary.map(item => ({ ...item, value: 0 })); if (!getToken()) { uni.reLaunch({ url: '/pages/index/index' }); return }; return this.load() },
 	onHide() { this.generation++; this.loading = false },
 	onUnload() { this.generation++; this.loading = false },
@@ -51,6 +51,11 @@ export default {
 				const profile = await api.profile()
 				if (generation !== this.generation || revision !== getSessionRevision()) return
 				this.audience = setAudience(profile.audience); this.meta = audiences[this.audience]; this.profile = profile; uni.setStorageSync('qc_profile', profile)
+				// Old links can still open the buyer dashboard with a personal session.
+				if (profile.audience === 'consumer') {
+					uni.reLaunch({ url: '/pages/index/index?retail=1' + (this.focusCategory ? '&focus=category' : '') })
+					return
+				}
 				if (profile.status !== 'ACTIVE') { this.products = []; this.total = 0; return }
     const brands = await api.catalogBrands(); if (generation !== this.generation || revision !== getSessionRevision()) return
     this.brands = brands
